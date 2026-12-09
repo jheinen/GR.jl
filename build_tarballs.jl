@@ -1,5 +1,8 @@
 # Note that this script can accept some limited command-line arguments, run
 # `julia build_tarballs.jl --help` to see a usage message.
+
+ENV["TAR_OPTIONS"] = "--warning=no-unknown-keyword"
+
 using BinaryBuilder
 
 const YGGDRASIL_DIR = "../.."
@@ -25,7 +28,7 @@ apk del cmake
 
 update_configure_scripts
 
-make -C 3rdparty/qhull -j${nproc}
+make -C 3rdparty/libqhull_r -j${nproc}
 
 if [[ $target == *"mingw"* ]]; then
     winflags=-DCMAKE_C_FLAGS="-D_WIN32_WINNT=0x0f00"
