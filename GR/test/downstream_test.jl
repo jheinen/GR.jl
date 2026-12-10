@@ -56,7 +56,12 @@ stable = try
     rg = first(Pkg.Registry.reachable_registries())
     Plots_UUID = first(Pkg.Registry.uuids_from_name(rg, "Plots"))
     Plots_PkgEntry = rg.pkgs[Plots_UUID]
-    Plots_version_info = Pkg.Registry.registry_info(Plots_PkgEntry).version_info
+    Plots_info = if applicable(Pkg.Registry.registry_info, rg, Plots_PkgEntry)
+        Pkg.Registry.registry_info(rg, Plots_PkgEntry)
+    else
+        Pkg.Registry.registry_info(Plots_PkgEntry)
+    end
+    Plots_version_info = Plots_info.version_info
     maximum(keys(Plots_version_info))
 catch
     depot = joinpath(first(DEPOT_PATH), "registries", "General", "P", "Plots", "Versions.toml")
