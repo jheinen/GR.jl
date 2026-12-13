@@ -280,7 +280,13 @@ const text_encoding = Ref(ENCODING_UTF8)
 const check_env = Ref(true)
 const _ijulia_loaded = Ref(false)
 
-isijulia() = _ijulia_loaded[]
+@static if VERSION >= v"1.9"
+    isijulia() = _ijulia_loaded[]
+else
+    isijulia() = isdefined(Main, :IJulia) &&
+                 Main.IJulia isa Module &&
+                 isdefined(Main.IJulia, :clear_output)
+end
 isatom() = isdefined(Main, :Atom) && Main.Atom isa Module && Main.Atom.isconnected() && (isdefined(Main.Atom, :PlotPaneEnabled) ? Main.Atom.PlotPaneEnabled[] : true)
 ispluto() = isdefined(Main, :PlutoRunner) && Main.PlutoRunner isa Module
 isvscode() = isdefined(Main, :VSCodeServer) && Main.VSCodeServer isa Module && (isdefined(Main.VSCodeServer, :PLOT_PANE_ENABLED) ? Main.VSCodeServer.PLOT_PANE_ENABLED[] : true)
