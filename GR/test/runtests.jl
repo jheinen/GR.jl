@@ -3,6 +3,7 @@ VERSION > v"1.10" && Pkg.status(; outdated = true, mode = Pkg.PKGMODE_MANIFEST)
 
 ENV["JULIA_DEBUG"] = "GR"
 
+using Libdl
 using Random
 using Test
 using GR
@@ -271,6 +272,33 @@ end
 @timev basic_tests("single-page PDF files", fig="pdf")
 @timev basic_tests("SVG output", fig="svg")
 @timev basic_tests("PNG images", fig="png")
+
+@testset "memory output" begin
+    GR.version()  # makes sure the GR libraries are loaded
+    has_wsmemory = all((:gr_inqwsmemory, :gr_freewsmemory)) do sym
+        Libdl.dlsym(GR.libGR_handle[], sym; throw_error = false) !== nothing
+    end
+
+    if has_wsmemory
+        ENV["GKS_WSTYPE"] = "nul"
+        for (fmt, magic) in (("pdf", "%PDF"), ("svg", "<?xml"), ("png", "\x89PNG"))
+            beginprint("!mem." * fmt)
+            plot([0, 1], [0, 1])
+            endprint()
+            data = inqwsmemory()
+            @test startswith(String(copy(data)), magic)
+            saved = copy(data)
+            freewsmemory()
+            @test isempty(inqwsmemory())
+            @test data == saved
+        end
+        delete!(ENV, "GKS_WSTYPE")
+        emergencyclosegks()
+    else
+        @info "Skipping memory output tests: not supported by this GR runtime" GR.version()
+        @test_skip has_wsmemory
+    end
+end
 
 mktempdir() do path
     GR.GRPreferences.Downloader.download(path; force = true)

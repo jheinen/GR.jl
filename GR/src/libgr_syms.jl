@@ -172,4 +172,6 @@
 :gr_axis
 :gr_drawaxis
 :gr_drawaxes
+:gr_inqwsmemory
+:gr_freewsmemory
 ]

@@ -203,6 +203,8 @@ export
   moveselection,
   setbackground,
   clearbackground,
+  inqwsmemory,
+  freewsmemory,
   # Convenience functions
   jlgr,
   colormap,
@@ -4654,6 +4656,48 @@ function drawaxes(x_axis::Union{GRAxis, Nothing}, y_axis::Union{GRAxis, Nothing}
         Nothing,
         (Ptr{c_axis_t}, Ptr{c_axis_t}, Cint),
         x_axis !== nothing ? Ref(c_x_axis) : C_NULL, y_axis !== nothing ? Ref(c_y_axis) : C_NULL, options)
+end
+
+"""
+    inqwsmemory()
+
+Return the output that was written to memory using the path `"!mem"` or
+`"!mem.<type>"` as a `Vector{UInt8}`. The vector is empty if there is no memory
+output.
+
+Memory output is available for PDF, SVG and PNG (Cairo), either with `beginprint`
+or `openws`. Only one workstation at a time can write to memory. The result is a
+copy, which remains valid after further output or a call to `freewsmemory`.
+
+```julia
+beginprint("!mem.png")
+plot(rand(10))
+endprint()
+png = inqwsmemory()
+freewsmemory()
+```
+"""
+function inqwsmemory()
+  data = Ref{Ptr{UInt8}}(C_NULL)
+  size = Ref{Csize_t}(0)
+  ccall( libGR_ptr(:gr_inqwsmemory),
+        Nothing,
+        (Ptr{Ptr{UInt8}}, Ptr{Csize_t}),
+        data, size)
+  # The buffer is owned by GKS and may be reallocated or freed, so return a copy
+  return data[] == C_NULL ? UInt8[] : copy(unsafe_wrap(Array, data[], size[]))
+end
+
+"""
+    freewsmemory()
+
+Release the memory output, see `inqwsmemory`.
+"""
+function freewsmemory()
+  ccall( libGR_ptr(:gr_freewsmemory),
+        Nothing,
+        ()
+        )
 end
 
 # JS functions
