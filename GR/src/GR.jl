@@ -205,6 +205,7 @@ export
   clearbackground,
   inqwsmemory,
   freewsmemory,
+  selectwindow,
   # Convenience functions
   jlgr,
   colormap,
@@ -4698,6 +4699,36 @@ function freewsmemory()
         Nothing,
         ()
         )
+end
+
+"""
+    selectwindow(window::Int)
+
+Select the current `gksqt` window. All following output and attribute functions
+apply to this window until another one is selected.
+
+Each window has its own contents, coordinate system, attributes and colormap. A
+window which is selected for the first time is empty and starts with default
+settings. Window `1` is selected by default. Windows can only be selected with
+the workstation types 411, 412 and 413 (`gksqt`).
+
+```julia
+setwindow(0, 10, -1, 1)
+polyline(0:0.1:10, sin.(0:0.1:10))
+updatews()
+selectwindow(2)  # new window with default settings
+polyline([0, 1], [0, 1])
+updatews()
+selectwindow(1)  # the previous settings are still valid
+polyline(0:0.1:10, cos.(0:0.1:10))
+updatews()
+```
+"""
+function selectwindow(window::Int)
+  ccall( libGR_ptr(:gr_selectwindow),
+        Nothing,
+        (Int32, ),
+        window)
 end
 
 # JS functions

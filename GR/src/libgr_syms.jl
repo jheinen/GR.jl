@@ -174,4 +174,5 @@
 :gr_drawaxes
 :gr_inqwsmemory
 :gr_freewsmemory
+:gr_selectwindow
 ]
