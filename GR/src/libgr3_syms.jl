@@ -38,4 +38,5 @@
 :gr3_createzslicemesh
 :gr3_setlightsources
 :gr3_getlightsources
+:gr3_setclipping
 ]
