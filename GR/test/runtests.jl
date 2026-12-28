@@ -355,6 +355,24 @@ end
         @test lastplot().geoms[1].attributes[:meshrows] == 7
     end
 
+    @testset "mixed kinds of surfaces" begin # crashed with GR3 0.73.30
+        u, v = LinRange(-2, 2, 40), LinRange(0, pi, 20)
+        w = [sin(a) + cos(b) for b in v, a in u]
+        gap = copy(w)
+        gap[3, 4] = NaN
+        ring = ([cos(a) * (2 + cos(b)) for a in u, b in v],
+            [sin(a) * (2 + cos(b)) for a in u, b in v], [sin(b) for a in u, b in v])
+        for args in (ring, (u, v, gap))
+            pictures = map(1:5) do _
+                picture = render(() -> U.surface(args...))
+                render(() -> U.surface(u, v, w))
+                render(() -> U.surface(u, v, w))
+                picture
+            end
+            @test all(==(pictures[1]), pictures)
+        end
+    end
+
     @testset "missing values" begin
         withnan = copy(z)
         withnan[2, 2] = NaN

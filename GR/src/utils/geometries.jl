@@ -501,9 +501,15 @@ function withlight(f, parameters...)
     end
 end
 
+# GR3 up to 0.73.30 crashes when it stores a mesh without vertex indices (used for
+# parametric surfaces and surfaces with gaps) in place of a mesh that had them.
+# Starting from scratch avoids this; `withlight` keeps the light parameters.
+resetmeshes() = withlight(GR.gr3.terminate)
+
 # `gr3.surface` and `gr3.volume` prepare the scene by themselves
 function draw(g::Geometry, ::Val{:surface})::Nothing
     rows = Int(get(g.attributes, :meshrows, 0.0))
+    (rows > 0 || any(isnan, g.z)) && resetmeshes()
     if rows > 0 # parametric surface, always drawn with gr3
         x, y, z = (reshape(a, rows, :) for a in (g.x, g.y, g.z))
         withlight(() -> GR.gr3.surface(x, y, permutedims(z), GR.OPTION_3D_MESH))
