@@ -60,11 +60,18 @@ easier with [Plots](https://juliaplots.github.io), take a look at
 ``Plots`` is great on its own, but the real power comes from the ecosystem surrounding it. You can find more information
 [here](https://docs.juliaplots.org/latest/ecosystem/).
 
-## Alternatives
+## Plots as objects: GR.GRUtils
 
-Besides ``GR`` and ``Plots`` there is a nice package called [GRUtils](https://github.com/heliosdrm/GRUtils.jl) which provides a user-friendly interface to the low-level ``GR`` subsytem, but in a more "Julian" and modular style. Newcomers are recommended to use this package. A detailed documentation can be found [here](https://heliosdrm.github.io/GRUtils.jl/stable/).
+``using GR.GRUtils`` loads another set of plotting functions, which store the plots in figures that can be modified, combined and saved at any time:
 
-``GR`` and ``GRUtils`` are currently still being developed in parallel - but there are plans to merge the two modules in the future.
+```julia
+using GR.GRUtils
+fig = plot(0:0.1:10, sin)
+title!(fig, "Sine")
+savefig("sine.pdf", fig)
+```
+
+This module was developed by Helios De Rosario as the package [GRUtils.jl](https://github.com/heliosdrm/GRUtils.jl). See its [documentation](https://heliosdrm.github.io/GRUtils.jl/stable/) for all the details; just replace `using GRUtils` by `using GR.GRUtils`.
 
 ## Run-time environment
 

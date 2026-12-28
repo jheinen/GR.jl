@@ -2316,6 +2316,20 @@ end
 
 axes(x_tick::Real, y_tick::Real, x_org::Real, y_org::Real, major_x::Int, major_y::Int, tick_size::Real) = axes2d(x_tick::Real, y_tick::Real, x_org::Real, y_org::Real, major_x::Int, major_y::Int, tick_size::Real)
 
+# Closures can't be passed to `@cfunction` on all platforms (e.g. aarch64), so the
+# tick label functions are stored here and called by the two static callbacks below.
+const _ticklabel_funs = Ref{Tuple{Function, Function}}((identity, identity))
+
+function _xticklabel_callback(x::Float64, y::Float64, svalue::Cstring, value::Float64)::Int32
+  _ticklabel_funs[][1](x, y, svalue, value)
+  return Int32(0)
+end
+
+function _yticklabel_callback(x::Float64, y::Float64, svalue::Cstring, value::Float64)::Int32
+  _ticklabel_funs[][2](x, y, svalue, value)
+  return Int32(0)
+end
+
 """
     function axeslbl(x_tick::Real, y_tick::Real, x_org::Real, y_org::Real, major_x::Int, major_y::Int, tick_size::Real, fpx::Function, fpy::Function)
 
@@ -2357,12 +2371,18 @@ by the `setscale` function.
 
 """
 function axeslbl(x_tick::Real, y_tick::Real, x_org::Real, y_org::Real, major_x::Int, major_y::Int, tick_size::Real, fx::Function, fy::Function)
-  fx_c = @cfunction($fx, Int32, (Float64, Float64, Cstring, Float64))
-  fy_c = @cfunction($fy, Int32, (Float64, Float64, Cstring, Float64))
-  ccall( libGR_ptr(:gr_axeslbl),
-        Nothing,
-        (Float64, Float64, Float64, Float64, Int32, Int32, Float64, Ptr{Nothing}, Ptr{Nothing}),
-        x_tick, y_tick, x_org, y_org, major_x, major_y, tick_size, fx_c, fy_c)
+  fx_c = @cfunction(_xticklabel_callback, Int32, (Float64, Float64, Cstring, Float64))
+  fy_c = @cfunction(_yticklabel_callback, Int32, (Float64, Float64, Cstring, Float64))
+  previous = _ticklabel_funs[]
+  _ticklabel_funs[] = (fx, fy)
+  try
+    ccall( libGR_ptr(:gr_axeslbl),
+          Nothing,
+          (Float64, Float64, Float64, Float64, Int32, Int32, Float64, Ptr{Nothing}, Ptr{Nothing}),
+          x_tick, y_tick, x_org, y_org, major_x, major_y, tick_size, fx_c, fy_c)
+  finally
+    _ticklabel_funs[] = previous
+  end
 end
 
 
@@ -3715,7 +3735,11 @@ const gr3 = GR.GR3
 include("grm.jl")
 const grm = GR.GRM
 
-# Convenience functions
+# Object-oriented plotting interface, formerly the package GRUtils.jl.
+# Not exported: many of its functions share their names with those of `jlgr`.
+include("utils/GRUtils.jl")
+
+# Convenience functions, which draw their plots by means of `GRUtils`
 include("jlgr.jl")
 # Rather than redefining the methods in GR
 # 1. Export them in jlgr
