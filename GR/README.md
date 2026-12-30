@@ -71,7 +71,12 @@ fig = plot(0:0.1:10, sin, label="sin")
 GR.grplot(fig)
 ```
 
-The application is taken from the GR run-time in use, which can be selected with the environment variable `GRDIR` (see [below](#run-time-environment)). See the [tutorial](https://github.com/jheinen/GR.jl/blob/master/examples/grplot/tutorial.md) for more.
+The application is taken from the GR run-time in use, which can be selected with the environment variable `GRDIR` (see [below](#run-time-environment)).
+
+To learn more, see:
+
+- [Your Plots.jl figure, now interactive: meet grplot](https://github.com/jheinen/GR.jl/blob/master/examples/grplot/grplot-for-plots-users.md), a short introduction for Plots users
+- [Using grplot with Plots.jl](https://github.com/jheinen/GR.jl/blob/master/examples/grplot/tutorial.md), a tutorial with a gallery of examples
 
 ## Plots as objects: GR.GRUtils
 
