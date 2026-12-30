@@ -49,6 +49,8 @@ using GR
 histogram(randn(10000))
 ```
 
+![Histogram of 10,000 normally distributed random numbers](https://raw.githubusercontent.com/jheinen/GR.jl/master/examples/histogram.svg)
+
 ## Using GR as backend for Plots.jl
 
 ``Plots`` is a powerful wrapper around other Julia visualization
