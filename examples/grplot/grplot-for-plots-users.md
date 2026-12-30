@@ -29,12 +29,12 @@ GR.grplot(fig)
 Everything up to the last line is ordinary Plots.jl code. The last line opens the figure in a `grplot`
 window, and the script continues when you close it.
 
-![The scattering curve on a linear scale: most points lie on the zero line](images/decay_linear.png)
+<img src="images/decay_linear.png" alt="The scattering curve on a linear scale: most points lie on the zero line" width="712">
 
 As expected, there is not much to see on a linear scale. But now you can do something about it without
 going back to the editor: click the **ln** button in the toolbar and choose *Y Log*.
 
-![The scattering curve on a log scale](images/decay_log.png)
+<img src="images/decay_log.png" alt="The scattering curve on a log scale" width="712">
 
 ## What you can do in the window
 
