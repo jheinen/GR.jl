@@ -4758,6 +4758,9 @@ end
 # JS functions
 include("js.jl")
 
+# Launcher for the grplot application
+include("grplot.jl")
+
 include("precompile.jl")
 _precompile_()
 

@@ -60,6 +60,19 @@ easier with [Plots](https://juliaplots.github.io), take a look at
 ``Plots`` is great on its own, but the real power comes from the ecosystem surrounding it. You can find more information
 [here](https://docs.juliaplots.org/latest/ecosystem/).
 
+### Interactive plots with grplot
+
+``GR.grplot`` opens a ``Plots`` figure in ``grplot``, the interactive plotting application of the GR framework (requires Julia 1.9 or later):
+
+```julia
+using Plots
+import GR
+fig = plot(0:0.1:10, sin, label="sin")
+GR.grplot(fig)
+```
+
+The application is taken from the GR run-time in use, which can be selected with the environment variable `GRDIR` (see [below](#run-time-environment)). See the [tutorial](https://github.com/jheinen/GR.jl/blob/master/examples/grplot/tutorial.md) for more.
+
 ## Plots as objects: GR.GRUtils
 
 ``using GR.GRUtils`` loads another set of plotting functions, which store the plots in figures that can be modified, combined and saved at any time:
