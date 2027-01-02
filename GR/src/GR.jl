@@ -312,6 +312,17 @@ function set_callback()
 end
 """
 
+# Start the application "GR Plot", unless it is already listening
+function startgrplot()
+    ENV["GR_PLOT"] = if Sys.iswindows()
+        "set PATH=$(GRPreferences.libpath[]) & \"$(GRPreferences.grplot[])\" --listen"
+    else
+        key = Sys.isapple() ? "DYLD_FALLBACK_LIBRARY_PATH" : "LD_LIBRARY_PATH"
+        "env $key=$(GRPreferences.libpath[]) $(GRPreferences.grplot[]) --listen"
+    end
+    return GR.startlistener()
+end
+
 """
     init(always::Bool = false)
 
@@ -326,7 +337,8 @@ end
     # Extended Help
 
     Environmental variables which influence `init`:
-    GRDISPLAY - if "js" or "pluto", javascript support is initialized
+    GRDISPLAY - if "js" or "pluto", javascript support is initialized; if "plot"
+        or "edit", the application `grplot` is started
     GKS_NO_GUI - no initialization is done
     GKS_IGNORE_ENCODING - Force use of UTF-8 for font encoding, ignore GKS_ENCODING
 
@@ -350,13 +362,7 @@ function init(always::Bool = false)
             if display_name[] == "js" || display_name[] == "pluto"
                 js.initjs()
             elseif display_name[] == "plot" || display_name[] == "edit"
-                ENV["GR_PLOT"] = if Sys.iswindows()
-                    "set PATH=$(GRPreferences.libpath[]) & \"$(GRPreferences.grplot[])\" --listen"
-                else
-                    key = Sys.isapple() ? "DYLD_FALLBACK_LIBRARY_PATH" : "LD_LIBRARY_PATH"
-                    "env $key=$(GRPreferences.libpath[]) $(GRPreferences.grplot[]) --listen"
-                end
-                GR.startlistener()
+                startgrplot()
                 ENV["GKS_WSTYPE"] = "nul"
             end
             @debug "Found GRDISPLAY in ENV" display_name[]

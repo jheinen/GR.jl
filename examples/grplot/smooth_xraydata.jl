@@ -1,3 +1,5 @@
+ENV["GRDISPLAY"] = "plot"
+
 using GR
 using DelimitedFiles
 
@@ -16,16 +18,12 @@ markers = ("series_kind" => "scatter", "marker_size" => 0.5, "border_width" => 0
 
 series = [
     grm.args_new("x" => x, "y" => y2, "label" => "2 mg/ml", "marker_type" => GR.MARKERTYPE_SOLID_SQUARE,
-                 "marker_color" => 984, markers...),
+                 "marker_color" => GR.COLOR_DARK_RED, markers...),
     grm.args_new("x" => x, "y" => y1, "label" => "50 mg/ml", "marker_type" => GR.MARKERTYPE_SOLID_DIAMOND,
-                 "marker_color" => 989, markers...),
+                 "marker_color" => GR.COLOR_NAVY_BLUE, markers...),
     grm.args_new("x" => x, "y" => y3, "label" => "2 mg/ml spline", "series_kind" => "line", "line_spec" => "y-"),
 ]
 
 grm.plot("series" => series, "kind" => "line", "y_log" => 1, "x_lim" => (0.0, 6.0), "y_lim" => (0.05, 200.0),
          "title" => "smoothed X-ray data", "x_label" => raw"$Q / nm^{-1}$", "y_label" => raw"$I(Q) / a.u.$",
          "location" => 1)
-
-file = tempname() * ".xml"
-write(file, grm.dump_graphics_tree_str())
-GR.grplot(file)                                     # waits until the window is closed

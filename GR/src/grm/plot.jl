@@ -128,12 +128,88 @@ Merge the arguments into the active plot and draw it.
 x = 0:0.1:10
 GR.grm.plot("x" => x, "y" => sin.(x), "kind" => "line", "title" => "Sine")
 ```
+
+In Jupyter, Pluto and VS Code, the plot is returned as an SVG image, which these environments display.
+
+If the environment variable `GRDISPLAY` is set, the plot is shown by the external application `grplot`
+instead, which is started if necessary, and `nothing` is returned. The exceptions are `"js"` and
+`"pluto"`, with which an interactive HTML element is returned. As this does not draw anything in the Julia
+session, the functions for user interaction are not available then.
 """
 function plot(args::_MaybeArgs=nothing)
+    GR.init()
+    target = GR.displayname()
+    if target in ("js", "pluto")
+        merge(args)
+        return HTML(GR.js.get_jsterm().content * dump_html(string(Base.UUID(rand(UInt128)))).content)
+    elseif !isempty(target)
+        merge(args)
+        _send_to_grplot(_active_args())
+        return nothing
+    elseif GR.mime_type[] == "svg" && _has_memory_output()
+        return _plot_svg(args)
+    end
+    _plot(args)
+    return GR.isinline() ? GR.show() : nothing
+end
+
+function _plot(args::_MaybeArgs)
     _init()
     _check(ccall(GR.libGRM_ptr(:grm_plot), Cint, (Ptr{Nothing},), _ptr(args)), :grm_plot)
     _has_figure[] = true
     return nothing
+end
+
+_has_memory_output() = GR.Libdl.dlsym(GR.libGR_handle[], :gr_inqwsmemory; throw_error=false) !== nothing
+
+function _plot_svg(args::_MaybeArgs)
+    GR.emergencyclosegks()
+    # Without the workstation type "nul", the plot would also be written to a file
+    return withenv("GKS_WSTYPE" => "nul") do
+        try
+            GR.beginprint("!mem.svg")
+            try
+                _plot(args)
+            finally
+                GR.endprint()
+            end
+            return GR.SVG(GR.inqwsmemory())  # must be read before GKS is closed
+        finally
+            GR.freewsmemory()
+            GR.emergencyclosegks()
+        end
+    end
+end
+
+# A copy of the arguments of the active plot, which include those of previous calls of `merge`
+function _active_args()
+    json = dump_json_str()
+    handle = open((name, id) -> json, RECEIVER, "active plot", 0)
+    try
+        args = recv(handle)
+        args === nothing && throw(GRMError(:grm_recv, get_error_code()))
+        args["hold_plots"] = 0  # these are complete, so the receiver must not keep settings of the previous plot
+        return args
+    finally
+        close(handle)
+    end
+end
+
+# The connection to `grplot` is shared with the other plotting functions, since it only accepts one
+function _send_to_grplot(args::ArgsT)
+    connection = GR.GRUtils.METAHANDLE
+    # `GR.init` has already started the application for these
+    connection[] == C_NULL && !(GR.displayname() in ("plot", "edit")) && GR.startgrplot()
+    for attempt in 1:2
+        handle = GR.GRUtils.metahandle()
+        if handle != C_NULL
+            ccall(GR.libGRM_ptr(:grm_send_args), Cint, (Ptr{Nothing}, Ptr{Nothing}), handle, args) == 1 && return nothing
+            ccall(GR.libGRM_ptr(:grm_close), Nothing, (Ptr{Nothing},), handle)
+            connection[] = C_NULL
+        end
+        attempt == 1 && GR.startgrplot()  # it may have been closed by the user
+    end
+    error("could not send the plot to grplot")
 end
 
 plot(content::Pair, contents::Pair...) = plot(args_new(content, contents...))
